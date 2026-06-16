@@ -57,13 +57,17 @@ class Listen(val config: Config) : ListenerAdapter() {
                     diceRolled.addAndGet(quantity.toLong())
                 }
 
-                message.channel.sendMessage("**$rollSuccess Sucesso(s)**\n${quantity}d$DICE_SIDES (${rolls.joinToString(", ")})").queue()
+                val tag = if (rollSuccess > 1) "Sucessos" else "Sucesso"
+
+                message.channel.sendMessage("**$rollSuccess $tag**\n${quantity}d$DICE_SIDES (${rolls.joinToString(", ")})").queue()
             }
 
             else -> {
                 val repeatedCount = rolls.groupBy { it }.values.sumOf { maxOf(0, it.size - 1) }
 
-                message.channel.sendMessage("**$repeatedCount Repetições**\n(${rolls.joinToString(", ")})").queue()
+                val tag = if (repeatedCount > 1) "Repetições" else "Repetição"
+
+                message.channel.sendMessage("**$repeatedCount $tag**\n(${rolls.joinToString(", ")})").queue()
             }
         }
     }
