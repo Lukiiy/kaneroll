@@ -3,6 +3,8 @@ package me.lukiiy.kaneroll
 import net.dv8tion.jda.api.JDABuilder
 import net.dv8tion.jda.api.interactions.commands.build.Commands
 import net.dv8tion.jda.api.requests.GatewayIntent
+import net.dv8tion.jda.api.utils.ChunkingFilter
+import net.dv8tion.jda.api.utils.MemberCachePolicy
 import org.tomlj.Toml
 import java.nio.file.Files
 import java.nio.file.Path
@@ -37,10 +39,17 @@ private fun loadConfig(path: Path = Path.of("config.toml")): Config {
 fun main() {
     val config = loadConfig()
 
-    val jda = JDABuilder.createDefault(config.token)
+    JDABuilder.createLight(config.token)
         .enableIntents(GatewayIntent.MESSAGE_CONTENT)
-        .addEventListeners(Listen(config)).build()
-
-    jda.awaitReady()
-    jda.updateCommands().addCommands(Commands.slash("stats", "Mostrar suas estatísticas de rolagem"), Commands.slash("globalstats", "Mostrar estatísticas de rolagem global")).queue()
+        .setMemberCachePolicy(MemberCachePolicy.NONE)
+        .setChunkingFilter(ChunkingFilter.NONE)
+        .addEventListeners(Listen(config))
+        .build()
+        .apply {
+            awaitReady()
+            updateCommands().addCommands(
+                Commands.slash("stats", "Mostrar suas estatísticas de rolagem"),
+                Commands.slash("globalstats", "Mostrar estatísticas de rolagem global")
+            ).queue()
+        }
 }
