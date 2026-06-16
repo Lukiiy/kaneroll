@@ -16,8 +16,13 @@ import kotlin.random.Random
 private const val MAX_DICE = 32
 private const val DICE_SIDES = 6
 
+val globalSuccesses = AtomicLong(0)
+val globalDiceRolled = AtomicLong(0)
+val userStats = ConcurrentHashMap<Long, UserStats>()
+val rollPattern = Regex("""r\s*\(?\s*(\d+)\s*\)?""", RegexOption.IGNORE_CASE)
+
 private data class Config(val token: String, val exitKey: String?)
-private data class UserStats(val successes: AtomicLong = AtomicLong(0), val diceRolled: AtomicLong = AtomicLong(0))
+data class UserStats(val successes: AtomicLong = AtomicLong(0), val diceRolled: AtomicLong = AtomicLong(0))
 
 private fun loadConfig(path: Path = Path.of("config.toml")): Config {
     if (!Files.exists(path)) error("config.toml não encontrado")
@@ -35,10 +40,6 @@ private fun loadConfig(path: Path = Path.of("config.toml")): Config {
 
 fun main() {
     val config = loadConfig()
-    val globalSuccesses = AtomicLong(0)
-    val globalDiceRolled = AtomicLong(0)
-    val userStats = ConcurrentHashMap<Long, UserStats>()
-    val rollPattern = Regex("""r\s*\(?\s*(\d+)\s*\)?""", RegexOption.IGNORE_CASE)
 
     val jda = JDABuilder.createDefault(config.token)
         .enableIntents(GatewayIntent.MESSAGE_CONTENT)
