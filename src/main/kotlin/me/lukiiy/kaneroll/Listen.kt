@@ -37,7 +37,7 @@ class Listen(val config: Config) : ListenerAdapter() {
         }
 
         val rolls = IntArray(quantity) { Random.nextInt(1, DICE_SIDES + 1) }
-        val rollSuccess = rolls.count { it >= 5 }
+        val rollSuccess = rolls.count { it >= 4 }
 
         globalSuccesses.addAndGet(rollSuccess.toLong())
         globalDiceRolled.addAndGet(quantity.toLong())
