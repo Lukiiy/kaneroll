@@ -6,6 +6,9 @@ import net.dv8tion.jda.api.hooks.ListenerAdapter
 import kotlin.random.Random
 
 class Listen(val config: Config) : ListenerAdapter() {
+    val rollPattern = Regex("""t\s*\(?\s*(\d+)\s*\)?""", RegexOption.IGNORE_CASE)
+    val repeatPattern = Regex("""r\s*\(?\s*(\d+)\s*\)?""", RegexOption.IGNORE_CASE)
+
     override fun onSlashCommandInteraction(e: SlashCommandInteractionEvent) {
         when (e.name) {
             "stats" -> {
@@ -29,24 +32,39 @@ class Listen(val config: Config) : ListenerAdapter() {
             return
         }
 
-        val quantity = rollPattern.matchEntire(content)?.groupValues?.get(1)?.toIntOrNull()?.coerceAtLeast(1) ?: return
+        val rollMatch = rollPattern.matchEntire(content)
+        val repeatMatch = repeatPattern.matchEntire(content)
+
+        val match = rollMatch ?: repeatMatch ?: return
+        val quantity = match.groupValues[1].toIntOrNull()?.coerceAtLeast(1) ?: return
 
         if (quantity > MAX_DICE) {
-            message.channel.sendMessage("A quantidade máxima de dados é ${MAX_DICE}.").queue()
+            message.channel.sendMessage("A quantidade máxima de dados é $MAX_DICE.").queue()
             return
         }
 
         val rolls = IntArray(quantity) { Random.nextInt(1, DICE_SIDES + 1) }
-        val rollSuccess = rolls.count { it >= 4 }
 
-        globalSuccesses.addAndGet(rollSuccess.toLong())
-        globalDiceRolled.addAndGet(quantity.toLong())
+        when {
+            rollMatch != null -> {
+                val rollSuccess = rolls.count { it >= 4 }
 
-        userStats.computeIfAbsent(message.author.idLong) { UserStats() }.apply {
-            successes.addAndGet(rollSuccess.toLong())
-            diceRolled.addAndGet(quantity.toLong())
+                globalSuccesses.addAndGet(rollSuccess.toLong())
+                globalDiceRolled.addAndGet(quantity.toLong())
+
+                userStats.computeIfAbsent(message.author.idLong) { UserStats() }.apply {
+                    successes.addAndGet(rollSuccess.toLong())
+                    diceRolled.addAndGet(quantity.toLong())
+                }
+
+                message.channel.sendMessage("**$rollSuccess Sucesso(s)**\n${quantity}d$DICE_SIDES (${rolls.joinToString(", ")})").queue()
+            }
+
+            else -> {
+                val repeatedCount = rolls.groupBy { it }.values.sumOf { maxOf(0, it.size - 1) }
+
+                message.channel.sendMessage("**$repeatedCount Repetições**\n(${rolls.joinToString(", ")})").queue()
+            }
         }
-
-        message.channel.sendMessage("**$rollSuccess Sucesso(s)**\n${quantity}d$DICE_SIDES (${rolls.joinToString(", ")})").queue()
     }
 }

@@ -17,7 +17,6 @@ const val DICE_SIDES = 6
 val globalSuccesses = AtomicLong(0)
 val globalDiceRolled = AtomicLong(0)
 val userStats = ConcurrentHashMap<Long, UserStats>()
-val rollPattern = Regex("""r\s*\(?\s*(\d+)\s*\)?""", RegexOption.IGNORE_CASE)
 
 data class Config(val token: String, val exitKey: String?)
 data class UserStats(val successes: AtomicLong = AtomicLong(0), val diceRolled: AtomicLong = AtomicLong(0))
