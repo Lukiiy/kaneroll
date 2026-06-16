@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "me.lukiiy"
-version = "1.0-SNAPSHOT"
+version = "1.2"
 description = "Um bot customizado do Discord para RPGs. Pedido de Kanerko."
 
 repositories {
